@@ -12,10 +12,13 @@ Tested with Feather M4 Express and 2.4" Featherwing
 
 """
 
+import sys
+
 import adafruit_ili9341
 import board
 import displayio
 import fourwire
+import supervisor
 
 import adafruit_imageload
 
@@ -23,10 +26,17 @@ spi = board.SPI()
 tft_cs = board.D9
 tft_dc = board.D10
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 display_bus = fourwire.FourWire(spi, command=tft_dc, chip_select=tft_cs)
 
 display = adafruit_ili9341.ILI9341(display_bus, width=320, height=240)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 # Make the display context
 splash = displayio.Group()
