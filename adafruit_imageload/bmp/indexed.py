@@ -108,7 +108,7 @@ def load(  # noqa:  PLR0913, PLR0912, Too many arguments in function definition,
                     bits_per_pixel=color_depth,
                     element_size=4,
                     reverse_pixels_in_element=True,
-                    reverse_rows=True,
+                    reverse_rows=height > 0,
                 )
 
             else:  # use the standard file.readinto
