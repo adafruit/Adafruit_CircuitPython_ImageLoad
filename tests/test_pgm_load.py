@@ -27,6 +27,7 @@
 
 """
 
+import io
 import os
 from unittest import TestCase
 
@@ -56,6 +57,17 @@ class TestPgmLoad(TestCase):
         self.assertEqual(6, palette.num_colors)
         palette.validate()
         # self.fail(str(palette))
+
+    def test_load_p2_ascii_any_whitespace(self):
+        # CRLF line endings, runs of spaces, a tab and no final newline
+        data = b"P2\r\n3 2\r\n255\r\n0  128 255 \r\n 255\t0   64"
+        bitmap, palette = pnm.load(
+            io.BytesIO(data), b"P2", bitmap=Bitmap_C_Interface, palette=Palette_C_Interface
+        )
+        self.assertEqual(4, palette.num_colors)
+        for y, row in enumerate([[0, 128, 255], [255, 0, 64]]):
+            for x, value in enumerate(row):
+                self.assertEqual(bytes([value] * 3), palette[bitmap[x, y]])
 
     def test_load_works_p5_binary(self):
         test_file = os.path.join(

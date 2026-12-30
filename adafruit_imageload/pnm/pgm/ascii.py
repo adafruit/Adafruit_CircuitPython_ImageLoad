@@ -42,13 +42,14 @@ def load(
     # build a set of all colors present in the file, so palette and bitmap can be constructed
     while True:
         byte = file.read(1)
-        if byte == b"":
-            break
-        if not byte.isdigit():
+        if byte.isdigit():
+            pixel += byte
+        elif pixel:  # end of a value; skip any run of whitespace
             int_pixel = int("".join([chr(char) for char in pixel]))
             _palette_colors.add(int_pixel)
             pixel = bytearray()
-        pixel += byte
+        if byte == b"":
+            break
     palette_obj = None
     if palette:
         palette_obj = build_palette(palette, _palette_colors)
@@ -61,9 +62,10 @@ def load(
                 pixel = bytearray()
                 while True:
                     byte = file.read(1)
-                    if not byte.isdigit():
+                    if byte.isdigit():
+                        pixel += byte
+                    elif pixel or byte == b"":
                         break
-                    pixel += byte
                 int_pixel = int("".join([chr(char) for char in pixel]))
                 bitmap_obj[x, y] = list(_palette_colors).index(int_pixel)
     return bitmap_obj, palette_obj
